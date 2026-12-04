@@ -6,7 +6,7 @@ import {
 } from '@grafana/data';
 import { Field, FieldSet, Input, RadioButtonGroup, Switch } from '@grafana/ui';
 import React, { useEffect, useState } from 'react';
-import { type DataSourceOptions, type DataSourceSecureJsonData, GoogleAuthType } from '../types';
+import { type DataSourceOptions, type DataSourceSecureJsonData, GoogleAuthType, WIFIdentityModes } from '../types';
 import { getOptionsWithDefaults } from '../utils';
 import { JWTConfigEditor } from './JWTConfigEditor';
 import { JWTForm } from './JWTForm';
@@ -18,10 +18,16 @@ export interface AuthConfigProps {
   options: DataSourceSettings<DataSourceOptions, DataSourceSecureJsonData>;
   onOptionsChange: (options: DataSourceSettings<DataSourceOptions, DataSourceSecureJsonData>) => void;
   showServiceAccountImpersonationConfig?: boolean;
+  /**
+   * Offers the Workload Identity Federation application identity mode (OAuth2 client credentials).
+   * Enable it only when the data source's backend supports it.
+   */
+  enableWIFApplicationMode?: boolean;
 }
 
 export function AuthConfig(props: AuthConfigProps) {
-  const { options, onOptionsChange, authOptions, showServiceAccountImpersonationConfig } = props;
+  const { options, onOptionsChange, authOptions, showServiceAccountImpersonationConfig, enableWIFApplicationMode } =
+    props;
   const { jsonData, secureJsonFields, secureJsonData } = getOptionsWithDefaults(options);
   const getJTWConfig = (): boolean =>
     Boolean(
@@ -70,8 +76,11 @@ export function AuthConfig(props: AuthConfigProps) {
       jsonData: {
         ...options.jsonData,
         authenticationType,
+        // Forward the signed-in user's token, except for WIF in application identity mode.
         oauthPassThru:
-          authenticationType === GoogleAuthType.ForwardOAuthIdentity || authenticationType === GoogleAuthType.WIF,
+          authenticationType === GoogleAuthType.ForwardOAuthIdentity ||
+          (authenticationType === GoogleAuthType.WIF &&
+            options.jsonData.wifIdentityMode !== WIFIdentityModes.Application),
       },
     });
     setJWTAuth(isJWTAuth(authenticationType));
@@ -159,7 +168,11 @@ export function AuthConfig(props: AuthConfigProps) {
       )}
       {jsonData.authenticationType === GoogleAuthType.WIF && (
         <FieldSet label="Workload Identity Federation">
-          <WIFConfigEditor options={options} onOptionsChange={onOptionsChange} />
+          <WIFConfigEditor
+            options={options}
+            onOptionsChange={onOptionsChange}
+            enableWIFApplicationMode={enableWIFApplicationMode}
+          />
         </FieldSet>
       )}
       {jsonData.authenticationType === GoogleAuthType.ForwardOAuthIdentity && (

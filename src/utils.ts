@@ -1,5 +1,11 @@
 import type { DataSourceSettings } from '@grafana/data';
-import { type DataSourceOptions, type DataSourceSecureJsonData, GoogleAuthType } from './types';
+import {
+  type DataSourceOptions,
+  type DataSourceSecureJsonData,
+  GoogleAuthType,
+  WIF_APPLICATION_AUTH_TYPE,
+  WIFIdentityModes,
+} from './types';
 
 /**
  * Ensures that the `options` object contains a default `authenticationType` in its `jsonData` property.
@@ -19,3 +25,14 @@ export const getOptionsWithDefaults = (options: DataSourceSettings<DataSourceOpt
 
   return options;
 };
+
+/**
+ * Whether the settings select Workload Identity Federation with an application identity
+ * (OAuth2 client credentials) rather than the signed-in user. Also true for the
+ * `workloadIdentityFederationApp` authenticationType alias.
+ */
+export const isWIFApplicationIdentity = (
+  jsonData: Pick<Partial<DataSourceOptions>, 'authenticationType' | 'wifIdentityMode'>
+): boolean =>
+  jsonData.authenticationType === WIF_APPLICATION_AUTH_TYPE ||
+  (jsonData.authenticationType === GoogleAuthType.WIF && jsonData.wifIdentityMode === WIFIdentityModes.Application);

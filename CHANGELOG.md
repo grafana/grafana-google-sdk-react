@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.8.0
+
+- Add the Workload Identity Federation application identity mode, opt-in via the new `enableWIFApplicationMode` prop on `AuthConfig` and `WIFConfigEditor` (and on `ConnectionConfig`, where it also requires `enableWIF`). When enabled, the WIF editor shows an Identity mode setting: `User` (the default) forwards the signed-in user's token, and `Application` federates an identity provider application with the OAuth2 client credentials grant, so the data source works without a user session (alerting, scheduled reports, public dashboards). Introduces `wifIdentityMode`, `wifIdpTokenUrl`, `wifIdpClientId` and `wifIdpScopes` on `DataSourceOptions`, `wifIdpClientSecret` on `DataSourceSecureJsonData`, the `WIFIdentityMode` type and `WIFIdentityModes` constant, the `WIF_APPLICATION_AUTH_TYPE` alias constant and the `isWIFApplicationIdentity` helper.
+- `AuthConfig` no longer turns on `oauthPassThru` when Workload Identity Federation is selected in application identity mode.
+- Accept React 18 again: the peer dependencies are now `^18.2.0 || ^19.0.0` for `react` and `react-dom`, and `>=11.6.0` for `@grafana/data` and `@grafana/ui`. v0.7.0 narrowed them to React 19 without changing the source, which blocked plugins that still support Grafana versions running React 18.
+
 ## v0.7.0
 
 - Add support for React 19, updating the peer dependencies for `react` and `react-dom` to `^19.0.0`. This also updates the peer dependencies for `@grafana/data` and `@grafana/ui` to `^13.2.0`, which supports React 19.

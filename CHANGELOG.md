@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.6.2
+
+- Add the Workload Identity Federation application identity mode, opt-in via the new `enableWIFApplicationMode` prop on `AuthConfig` and `WIFConfigEditor` (and on `ConnectionConfig`, where it also requires `enableWIF`). When enabled, the WIF editor shows an Identity mode setting: `User` (the default) forwards the signed-in user's token, and `Application` federates an identity provider application with the OAuth2 client credentials grant, so the data source works without a user session (alerting, scheduled reports, public dashboards). Introduces `wifIdentityMode`, `wifIdpTokenUrl`, `wifIdpClientId` and `wifIdpScopes` on `DataSourceOptions`, `wifIdpClientSecret` on `DataSourceSecureJsonData`, the `WIFIdentityMode` type and `WIFIdentityModes` constant, the `WIF_APPLICATION_AUTH_TYPE` alias constant and the `isWIFApplicationIdentity` helper.
+- `AuthConfig` no longer turns on `oauthPassThru` when Workload Identity Federation is selected in application identity mode.
+
 ## v0.6.1
 
 - Remove lodash usage

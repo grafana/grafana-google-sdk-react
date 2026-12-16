@@ -1,6 +1,6 @@
 import React from 'react';
-import { createTheme, ThemeContext } from '@grafana/data';
-import { GlobalStyles } from '@grafana/ui';
+import { createTheme } from '@grafana/data';
+import { GlobalStyles, ThemeContext } from '@grafana/ui';
 import type { Decorator, Preview } from '@storybook/react-vite';
 
 const withGrafanaTheme: Decorator = (Story, context) => {

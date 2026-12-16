@@ -74,6 +74,18 @@ export function StatefulEditor<P extends EditorProps>({
   ...props
 }: P & { component: React.ComponentType<P> }) {
   const [options, setOptions] = useState(props.options);
+  // When the `options` arg changes (for example in Storybook Controls), reset the state and remount
+  // the editor, since the auth editors initialize local state from their options on mount.
+  // Compared by value so a new object with the same settings doesn't discard the user's edits.
+  const incoming = JSON.stringify(props.options);
+  const [source, setSource] = useState(incoming);
+  const [revision, setRevision] = useState(0);
+  if (incoming !== source) {
+    setSource(incoming);
+    setOptions(props.options);
+    setRevision(revision + 1);
+  }
+
   const editorProps = {
     ...props,
     options,
@@ -85,7 +97,7 @@ export function StatefulEditor<P extends EditorProps>({
 
   return (
     <>
-      <Component {...editorProps} />
+      <Component key={revision} {...editorProps} />
       <details open style={{ marginTop: 16 }}>
         <summary>Saved settings</summary>
         <pre>

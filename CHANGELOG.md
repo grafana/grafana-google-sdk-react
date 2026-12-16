@@ -5,8 +5,10 @@ All notable changes to this project will be documented in this file.
 ## v0.8.0
 
 - Add the Workload Identity Federation application identity mode.
-- `AuthConfig` no longer turns on `oauthPassThru` when Workload Identity Federation is selected in application identity mode.
-- The config editor shows a data source saved with the `workloadIdentityFederationApp` alias as Workload Identity Federation in application identity mode, and saves it in that form.
+
+## v0.7.1
+
+- Accept React 18 again: the peer dependencies are now `^18.2.0 || ^19.0.0` for `react` and `react-dom`, and `>=11.6.0` for `@grafana/data` and `@grafana/ui`. v0.7.0 narrowed them to React 19 without changing the source, which blocked plugins that still support Grafana versions running React 18.
 
 ## v0.7.0
 

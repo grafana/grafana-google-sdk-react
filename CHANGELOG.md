@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.7.2
+
+- Added storybook for components and editors
+
 ## v0.7.1
 
 - Accept React 18 again: the peer dependencies are now `^18.2.0 || ^19.0.0` for `react` and `react-dom`, and `>=11.6.0` for `@grafana/data` and `@grafana/ui`. v0.7.0 narrowed them to React 19 without changing the source, which blocked plugins that still support Grafana versions running React 18.

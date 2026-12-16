@@ -8,6 +8,8 @@
   },
   "exclude": [
     "**/*.test.ts*",
+    "**/*.stories.tsx",
+    "src/stories",
     "test",
     "dist",
     "compiled",

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.8.0
+
+- Add the Workload Identity Federation application identity mode.
+
 ## v0.7.2
 
 - Added storybook for components and editors

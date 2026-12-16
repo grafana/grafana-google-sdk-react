@@ -6,7 +6,7 @@ import {
 } from '@grafana/data';
 import { Field, FieldSet, Input, RadioButtonGroup, Switch } from '@grafana/ui';
 import React, { useEffect, useState } from 'react';
-import { type DataSourceOptions, type DataSourceSecureJsonData, GoogleAuthType } from '../types';
+import { type DataSourceOptions, type DataSourceSecureJsonData, GoogleAuthType, WIFIdentityModes } from '../types';
 import { getOptionsWithDefaults } from '../utils';
 import { JWTConfigEditor } from './JWTConfigEditor';
 import { JWTForm } from './JWTForm';
@@ -22,7 +22,8 @@ export interface AuthConfigProps {
 
 export function AuthConfig(props: AuthConfigProps) {
   const { options, onOptionsChange, authOptions, showServiceAccountImpersonationConfig } = props;
-  const { jsonData, secureJsonFields, secureJsonData } = getOptionsWithDefaults(options);
+  const optionsWithDefaults = getOptionsWithDefaults(options);
+  const { jsonData, secureJsonFields, secureJsonData } = optionsWithDefaults;
   const getJTWConfig = (): boolean =>
     Boolean(
       jsonData.clientEmail &&
@@ -36,16 +37,14 @@ export function AuthConfig(props: AuthConfigProps) {
   const [isPasting, setIsPasting] = useState<boolean>(false);
   const [isUploading, setIsUploading] = useState<boolean>(true);
 
-  // Handle setting default authenticationType as a side effect
+  // Save the default authenticationType, or the WIF application identity settings for the
+  // workloadIdentityFederationApp alias, as a side effect.
   useEffect(() => {
-    if (!options.jsonData.authenticationType) {
-      const newOptions = {
-        ...options,
-        jsonData: { ...options.jsonData, authenticationType: GoogleAuthType.JWT },
-      };
+    const newOptions = getOptionsWithDefaults(options);
+    if (newOptions !== options) {
       onOptionsChange(newOptions);
     }
-  }, [options.jsonData.authenticationType, options, onOptionsChange]);
+  }, [options, onOptionsChange]);
 
   const showConfigEditor = (): void => {
     setConfigEditorVisible(true);
@@ -66,12 +65,14 @@ export function AuthConfig(props: AuthConfigProps) {
   const onAuthTypeChange = (authenticationType: string) => {
     setConfigEditorVisible(getJTWConfig());
     onOptionsChange({
-      ...options,
+      ...optionsWithDefaults,
       jsonData: {
-        ...options.jsonData,
+        ...jsonData,
         authenticationType,
+        // Forward the signed-in user's token, except for WIF in application identity mode.
         oauthPassThru:
-          authenticationType === GoogleAuthType.ForwardOAuthIdentity || authenticationType === GoogleAuthType.WIF,
+          authenticationType === GoogleAuthType.ForwardOAuthIdentity ||
+          (authenticationType === GoogleAuthType.WIF && jsonData.wifIdentityMode !== WIFIdentityModes.Application),
       },
     });
     setJWTAuth(isJWTAuth(authenticationType));
@@ -159,7 +160,7 @@ export function AuthConfig(props: AuthConfigProps) {
       )}
       {jsonData.authenticationType === GoogleAuthType.WIF && (
         <FieldSet label="Workload Identity Federation">
-          <WIFConfigEditor options={options} onOptionsChange={onOptionsChange} />
+          <WIFConfigEditor options={optionsWithDefaults} onOptionsChange={onOptionsChange} />
         </FieldSet>
       )}
       {jsonData.authenticationType === GoogleAuthType.ForwardOAuthIdentity && (

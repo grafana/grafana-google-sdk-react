@@ -39,9 +39,16 @@ const preview: Preview = {
     options: {
       storySort: {
         order: [
-          'ConnectionConfig',
-          ['Authentication types', 'JWT', 'GCE', 'Workload Identity Federation', 'Forward OAuth Identity'],
+          'Connection Editor',
+          [
+            'Authentication types',
+            'JWT',
+            'GCE Default Service Account',
+            'Workload Identity Federation',
+            'Forward OAuth Identity',
+          ],
           'Components',
+          ['AuthConfig', 'JWTConfigEditor', 'JWTForm', 'WIFConfigEditor', 'OAuthPassthroughConfigEditor'],
         ],
       },
     },

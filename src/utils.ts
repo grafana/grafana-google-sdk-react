@@ -8,11 +8,14 @@ import {
 } from './types';
 
 /**
- * Ensures that the `options` object contains a default `authenticationType` in its `jsonData` property.
+ * Fills in what the config editor needs to show the saved `jsonData`:
  *
- * If `options.jsonData.authenticationType` is not set, this function returns a new options object
- * with `authenticationType` set to `GoogleAuthType.JWT`. Otherwise, it returns the original options object.
+ * - With no `authenticationType`, it sets `GoogleAuthType.JWT`.
+ * - With the `workloadIdentityFederationApp` alias, it sets `GoogleAuthType.WIF` with
+ *   `wifIdentityMode: 'application'` (and `oauthPassThru: false`), so the editor shows the
+ *   application identity settings. Both forms select the same backend behavior.
  *
+ * It returns the original options object when nothing needs to change, and a new one otherwise.
  * This is a pure function that doesn't cause side effects.
  */
 export const getOptionsWithDefaults = (options: DataSourceSettings<DataSourceOptions, DataSourceSecureJsonData>) => {
@@ -20,6 +23,18 @@ export const getOptionsWithDefaults = (options: DataSourceSettings<DataSourceOpt
     return {
       ...options,
       jsonData: { ...options.jsonData, authenticationType: GoogleAuthType.JWT },
+    };
+  }
+
+  if (options.jsonData.authenticationType === WIF_APPLICATION_AUTH_TYPE) {
+    return {
+      ...options,
+      jsonData: {
+        ...options.jsonData,
+        authenticationType: GoogleAuthType.WIF,
+        wifIdentityMode: WIFIdentityModes.Application,
+        oauthPassThru: false,
+      },
     };
   }
 

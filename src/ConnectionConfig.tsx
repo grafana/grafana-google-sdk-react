@@ -26,16 +26,13 @@ export const ConnectionConfig: React.FC<ConfigEditorProps> = (props: ConfigEdito
     [enableWIF, enableOAuthPassthrough]
   );
 
-  // Handle setting default authenticationType as a side effect
+  // Save the default authenticationType, or the WIF application identity settings for the
+  // workloadIdentityFederationApp alias, as a side effect.
   useEffect(() => {
-    if (!options.jsonData.authenticationType) {
-      const newOptions = {
-        ...options,
-        jsonData: { ...options.jsonData, authenticationType: GoogleAuthType.JWT },
-      };
-      onOptionsChange(newOptions);
+    if (optionsWithDefault !== options) {
+      onOptionsChange(optionsWithDefault);
     }
-  }, [options.jsonData.authenticationType, options, onOptionsChange]);
+  }, [optionsWithDefault, options, onOptionsChange]);
 
   const isGCE = optionsWithDefault.jsonData.authenticationType === GoogleAuthType.GCE;
 

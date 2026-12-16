@@ -1,5 +1,11 @@
-import { GoogleAuthType, WIF_APPLICATION_AUTH_TYPE } from './types';
-import { isWIFApplicationIdentity } from './utils';
+import type { DataSourceSettings } from '@grafana/data';
+import {
+  type DataSourceOptions,
+  type DataSourceSecureJsonData,
+  GoogleAuthType,
+  WIF_APPLICATION_AUTH_TYPE,
+} from './types';
+import { getOptionsWithDefaults, isWIFApplicationIdentity } from './utils';
 
 describe('isWIFApplicationIdentity', () => {
   it('is true for WIF in application identity mode', () => {
@@ -23,5 +29,36 @@ describe('isWIFApplicationIdentity', () => {
       false
     );
     expect(isWIFApplicationIdentity({ authenticationType: GoogleAuthType.ForwardOAuthIdentity })).toBe(false);
+  });
+});
+
+describe('getOptionsWithDefaults', () => {
+  const makeOptions = (jsonData: Partial<DataSourceOptions>) =>
+    ({ jsonData, secureJsonData: {} }) as unknown as DataSourceSettings<DataSourceOptions, DataSourceSecureJsonData>;
+
+  it('defaults to JWT', () => {
+    expect(getOptionsWithDefaults(makeOptions({})).jsonData.authenticationType).toBe(GoogleAuthType.JWT);
+  });
+
+  it('turns the workloadIdentityFederationApp alias into WIF in application identity mode', () => {
+    const options = makeOptions({
+      authenticationType: WIF_APPLICATION_AUTH_TYPE,
+      oauthPassThru: true,
+      wifIdpClientId: 'id',
+    });
+    const result = getOptionsWithDefaults(options);
+
+    expect(result.jsonData).toEqual({
+      authenticationType: GoogleAuthType.WIF,
+      wifIdentityMode: 'application',
+      oauthPassThru: false,
+      wifIdpClientId: 'id',
+    });
+    expect(isWIFApplicationIdentity(result.jsonData)).toBe(true);
+  });
+
+  it('returns the same options when nothing needs to change', () => {
+    const options = makeOptions({ authenticationType: GoogleAuthType.WIF, wifIdentityMode: 'application' });
+    expect(getOptionsWithDefaults(options)).toBe(options);
   });
 });

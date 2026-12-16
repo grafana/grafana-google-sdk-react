@@ -2,7 +2,12 @@ import { type DataSourceSettings } from '@grafana/data';
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { TEST_IDS } from '../testIds';
-import { type DataSourceOptions, type DataSourceSecureJsonData, GoogleAuthType } from '../types';
+import {
+  type DataSourceOptions,
+  type DataSourceSecureJsonData,
+  GoogleAuthType,
+  WIF_APPLICATION_AUTH_TYPE,
+} from '../types';
 import { AuthConfig } from './AuthConfig';
 import { WIFConfigEditor } from './WIFConfigEditor';
 import { GOOGLE_AUTH_TYPE_OPTIONS, WIF_AUTH_TYPE_OPTION } from '../constants';
@@ -194,6 +199,31 @@ describe('AuthConfig oauthPassThru', () => {
       />
     );
     expect(screen.getByTestId(TEST_IDS.wifIdentityModeRadio)).toBeInTheDocument();
+  });
+
+  it('shows a data source saved with the workloadIdentityFederationApp alias as WIF in application mode', () => {
+    const onOptionsChange = jest.fn();
+    render(
+      <AuthConfig
+        authOptions={authOptions}
+        options={makeOptions({ authenticationType: WIF_APPLICATION_AUTH_TYPE, oauthPassThru: undefined })}
+        onOptionsChange={onOptionsChange}
+        enableWIFApplicationMode
+      />
+    );
+
+    expect(screen.getByLabelText(TEST_IDS.authTypeButtonWIF)).toBeChecked();
+    expect(screen.getByLabelText('Application')).toBeChecked();
+    expect(screen.getByTestId(TEST_IDS.wifIdpTokenUrlInput)).toBeInTheDocument();
+    expect(onOptionsChange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        jsonData: expect.objectContaining({
+          authenticationType: GoogleAuthType.WIF,
+          wifIdentityMode: 'application',
+          oauthPassThru: false,
+        }),
+      })
+    );
   });
 
   it('does not show the identity mode setting without the opt-in', () => {

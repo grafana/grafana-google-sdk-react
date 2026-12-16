@@ -8,6 +8,7 @@
   },
   "exclude": [
     "**/*.test.ts*",
+    "src/testUtils.ts",
     "test",
     "dist",
     "compiled",

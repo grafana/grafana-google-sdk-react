@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import React, { useState } from 'react';
 import { ConnectionConfig } from './ConnectionConfig';
 import { TEST_IDS } from './testIds';
+import { makeSettings } from './testUtils';
 import {
   type DataSourceOptions,
   type DataSourceSecureJsonData,
@@ -303,22 +304,14 @@ describe('ConnectionConfig', () => {
 
   it('saves a data source saved with the workloadIdentityFederationApp alias as WIF in application mode', () => {
     const onOptionsChangeSpy = jest.fn();
-
-    render(
-      <ConnectionConfig
-        options={
-          {
-            secureJsonData: {},
-            jsonData: Object.freeze({ authenticationType: WIF_APPLICATION_AUTH_TYPE, wifIdpClientId: 'id' }),
-          } as unknown as DataSourceSettings<DataSourceOptions, DataSourceSecureJsonData>
-        }
-        onOptionsChange={onOptionsChangeSpy}
-        enableWIF
-      />
+    const options = makeSettings(
+      Object.freeze({ authenticationType: WIF_APPLICATION_AUTH_TYPE, wifIdpClientId: 'id' })
     );
 
+    render(<ConnectionConfig options={options} onOptionsChange={onOptionsChangeSpy} enableWIF />);
+
     expect(onOptionsChangeSpy).toHaveBeenCalledWith({
-      secureJsonData: {},
+      ...options,
       jsonData: {
         authenticationType: GoogleAuthType.WIF,
         wifIdentityMode: 'application',

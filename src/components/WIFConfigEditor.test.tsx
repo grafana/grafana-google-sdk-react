@@ -1,25 +1,14 @@
-import { type DataSourceSettings } from '@grafana/data';
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { TEST_IDS } from '../testIds';
-import {
-  type DataSourceOptions,
-  type DataSourceSecureJsonData,
-  GoogleAuthType,
-  WIF_APPLICATION_AUTH_TYPE,
-} from '../types';
+import { makeSettings, type Settings } from '../testUtils';
+import { type DataSourceOptions, GoogleAuthType, WIF_APPLICATION_AUTH_TYPE } from '../types';
 import { AuthConfig } from './AuthConfig';
 import { WIFConfigEditor } from './WIFConfigEditor';
 import { GOOGLE_AUTH_TYPE_OPTIONS, WIF_AUTH_TYPE_OPTION } from '../constants';
 
-type Settings = DataSourceSettings<DataSourceOptions, DataSourceSecureJsonData>;
-
 const makeOptions = (jsonData: Partial<DataSourceOptions> = {}, secureJsonFields: Settings['secureJsonFields'] = {}) =>
-  ({
-    jsonData: { authenticationType: GoogleAuthType.WIF, oauthPassThru: true, ...jsonData },
-    secureJsonFields,
-    secureJsonData: {},
-  }) as unknown as Settings;
+  makeSettings({ authenticationType: GoogleAuthType.WIF, oauthPassThru: true, ...jsonData }, { secureJsonFields });
 
 describe('WIFConfigEditor', () => {
   describe('identity mode', () => {

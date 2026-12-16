@@ -22,18 +22,9 @@ const makeOptions = (jsonData: Partial<DataSourceOptions> = {}, secureJsonFields
   }) as unknown as Settings;
 
 describe('WIFConfigEditor', () => {
-  it('does not show the identity mode setting unless application mode is enabled', () => {
-    render(<WIFConfigEditor options={makeOptions({ wifIdentityMode: 'application' })} onOptionsChange={jest.fn()} />);
-
-    expect(screen.getByTestId(TEST_IDS.workloadIdentityPoolProviderInput)).toBeInTheDocument();
-    expect(screen.queryByText('Identity mode')).not.toBeInTheDocument();
-    expect(screen.queryByText('Alerting is not supported in User mode')).not.toBeInTheDocument();
-    expect(screen.queryByTestId(TEST_IDS.wifIdpTokenUrlInput)).not.toBeInTheDocument();
-  });
-
-  describe('with application mode enabled', () => {
+  describe('identity mode', () => {
     it('defaults to user mode, warns about alerting and hides the identity provider fields', () => {
-      render(<WIFConfigEditor options={makeOptions()} onOptionsChange={jest.fn()} enableWIFApplicationMode />);
+      render(<WIFConfigEditor options={makeOptions()} onOptionsChange={jest.fn()} />);
 
       expect(screen.getByTestId(TEST_IDS.wifIdentityModeRadio)).toBeInTheDocument();
       expect(screen.getByLabelText('User')).toBeChecked();
@@ -42,13 +33,7 @@ describe('WIFConfigEditor', () => {
     });
 
     it('shows the identity provider fields in application mode', () => {
-      render(
-        <WIFConfigEditor
-          options={makeOptions({ wifIdentityMode: 'application' })}
-          onOptionsChange={jest.fn()}
-          enableWIFApplicationMode
-        />
-      );
+      render(<WIFConfigEditor options={makeOptions({ wifIdentityMode: 'application' })} onOptionsChange={jest.fn()} />);
 
       expect(screen.queryByText('Alerting is not supported in User mode')).not.toBeInTheDocument();
       expect(screen.getByTestId(TEST_IDS.wifIdpTokenUrlInput)).toBeInTheDocument();
@@ -59,9 +44,7 @@ describe('WIFConfigEditor', () => {
 
     it('turns off oauthPassThru when switching to application mode, and back on for user mode', () => {
       const onOptionsChange = jest.fn();
-      const { rerender } = render(
-        <WIFConfigEditor options={makeOptions()} onOptionsChange={onOptionsChange} enableWIFApplicationMode />
-      );
+      const { rerender } = render(<WIFConfigEditor options={makeOptions()} onOptionsChange={onOptionsChange} />);
 
       fireEvent.click(screen.getByLabelText('Application'));
       expect(onOptionsChange).toHaveBeenLastCalledWith(
@@ -74,7 +57,6 @@ describe('WIFConfigEditor', () => {
         <WIFConfigEditor
           options={makeOptions({ wifIdentityMode: 'application', oauthPassThru: false })}
           onOptionsChange={onOptionsChange}
-          enableWIFApplicationMode
         />
       );
       fireEvent.click(screen.getByLabelText('User'));
@@ -86,11 +68,7 @@ describe('WIFConfigEditor', () => {
     it('stores the token URL and client ID in jsonData', () => {
       const onOptionsChange = jest.fn();
       render(
-        <WIFConfigEditor
-          options={makeOptions({ wifIdentityMode: 'application' })}
-          onOptionsChange={onOptionsChange}
-          enableWIFApplicationMode
-        />
+        <WIFConfigEditor options={makeOptions({ wifIdentityMode: 'application' })} onOptionsChange={onOptionsChange} />
       );
 
       fireEvent.change(screen.getByTestId(TEST_IDS.wifIdpTokenUrlInput), {
@@ -111,11 +89,7 @@ describe('WIFConfigEditor', () => {
     it('stores the client secret in secureJsonData', () => {
       const onOptionsChange = jest.fn();
       render(
-        <WIFConfigEditor
-          options={makeOptions({ wifIdentityMode: 'application' })}
-          onOptionsChange={onOptionsChange}
-          enableWIFApplicationMode
-        />
+        <WIFConfigEditor options={makeOptions({ wifIdentityMode: 'application' })} onOptionsChange={onOptionsChange} />
       );
 
       fireEvent.change(screen.getByTestId(TEST_IDS.wifIdpClientSecretInput), { target: { value: 'secret' } });
@@ -127,11 +101,7 @@ describe('WIFConfigEditor', () => {
     it('stores scopes as a list', () => {
       const onOptionsChange = jest.fn();
       render(
-        <WIFConfigEditor
-          options={makeOptions({ wifIdentityMode: 'application' })}
-          onOptionsChange={onOptionsChange}
-          enableWIFApplicationMode
-        />
+        <WIFConfigEditor options={makeOptions({ wifIdentityMode: 'application' })} onOptionsChange={onOptionsChange} />
       );
 
       fireEvent.change(screen.getByTestId(TEST_IDS.wifIdpScopesInput), { target: { value: 'a b,c' } });
@@ -145,7 +115,6 @@ describe('WIFConfigEditor', () => {
         <WIFConfigEditor
           options={makeOptions({ wifIdentityMode: 'application' }, { wifIdpClientSecret: true })}
           onOptionsChange={jest.fn()}
-          enableWIFApplicationMode
         />
       );
 
@@ -164,7 +133,6 @@ describe('AuthConfig oauthPassThru', () => {
         authOptions={authOptions}
         options={makeOptions({ authenticationType: GoogleAuthType.JWT, oauthPassThru: false, ...jsonData })}
         onOptionsChange={onOptionsChange}
-        enableWIFApplicationMode
       />
     );
     fireEvent.click(screen.getByLabelText(TEST_IDS.authTypeButtonWIF));
@@ -189,15 +157,8 @@ describe('AuthConfig oauthPassThru', () => {
     );
   });
 
-  it('passes the opt-in through to the WIF editor', () => {
-    render(
-      <AuthConfig
-        authOptions={authOptions}
-        options={makeOptions()}
-        onOptionsChange={jest.fn()}
-        enableWIFApplicationMode
-      />
-    );
+  it('shows the identity mode setting when WIF is selected', () => {
+    render(<AuthConfig authOptions={authOptions} options={makeOptions()} onOptionsChange={jest.fn()} />);
     expect(screen.getByTestId(TEST_IDS.wifIdentityModeRadio)).toBeInTheDocument();
   });
 
@@ -208,7 +169,6 @@ describe('AuthConfig oauthPassThru', () => {
         authOptions={authOptions}
         options={makeOptions({ authenticationType: WIF_APPLICATION_AUTH_TYPE, oauthPassThru: undefined })}
         onOptionsChange={onOptionsChange}
-        enableWIFApplicationMode
       />
     );
 
@@ -224,10 +184,5 @@ describe('AuthConfig oauthPassThru', () => {
         }),
       })
     );
-  });
-
-  it('does not show the identity mode setting without the opt-in', () => {
-    render(<AuthConfig authOptions={authOptions} options={makeOptions()} onOptionsChange={jest.fn()} />);
-    expect(screen.queryByTestId(TEST_IDS.wifIdentityModeRadio)).not.toBeInTheDocument();
   });
 });

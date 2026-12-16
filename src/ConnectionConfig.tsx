@@ -10,12 +10,10 @@ import { getOptionsWithDefaults } from './utils';
 export type ConfigEditorProps = DataSourcePluginOptionsEditorProps<DataSourceOptions, DataSourceSecureJsonData> & {
   enableWIF?: boolean;
   enableOAuthPassthrough?: boolean;
-  /** Offers the Workload Identity Federation application identity mode. Has no effect unless `enableWIF` is set. */
-  enableWIFApplicationMode?: boolean;
 };
 
 export const ConnectionConfig: React.FC<ConfigEditorProps> = (props: ConfigEditorProps) => {
-  const { options, onOptionsChange, enableWIF, enableOAuthPassthrough, enableWIFApplicationMode } = props;
+  const { options, onOptionsChange, enableWIF, enableOAuthPassthrough } = props;
   const optionsWithDefault = getOptionsWithDefaults(options);
   const authOptions = useMemo(
     () => [
@@ -42,7 +40,6 @@ export const ConnectionConfig: React.FC<ConfigEditorProps> = (props: ConfigEdito
         authOptions={authOptions}
         onOptionsChange={onOptionsChange}
         showServiceAccountImpersonationConfig={true}
-        enableWIFApplicationMode={enableWIF && enableWIFApplicationMode}
         options={optionsWithDefault}
       />
       <div className="grafana-info-box" style={{ marginTop: '16px' }} data-testid={TEST_IDS.helpBox}>

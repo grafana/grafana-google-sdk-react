@@ -18,16 +18,10 @@ export interface AuthConfigProps {
   options: DataSourceSettings<DataSourceOptions, DataSourceSecureJsonData>;
   onOptionsChange: (options: DataSourceSettings<DataSourceOptions, DataSourceSecureJsonData>) => void;
   showServiceAccountImpersonationConfig?: boolean;
-  /**
-   * Offers the Workload Identity Federation application identity mode (OAuth2 client credentials).
-   * Enable it only when the data source's backend supports it.
-   */
-  enableWIFApplicationMode?: boolean;
 }
 
 export function AuthConfig(props: AuthConfigProps) {
-  const { options, onOptionsChange, authOptions, showServiceAccountImpersonationConfig, enableWIFApplicationMode } =
-    props;
+  const { options, onOptionsChange, authOptions, showServiceAccountImpersonationConfig } = props;
   const optionsWithDefaults = getOptionsWithDefaults(options);
   const { jsonData, secureJsonFields, secureJsonData } = optionsWithDefaults;
   const getJTWConfig = (): boolean =>
@@ -166,11 +160,7 @@ export function AuthConfig(props: AuthConfigProps) {
       )}
       {jsonData.authenticationType === GoogleAuthType.WIF && (
         <FieldSet label="Workload Identity Federation">
-          <WIFConfigEditor
-            options={optionsWithDefaults}
-            onOptionsChange={onOptionsChange}
-            enableWIFApplicationMode={enableWIFApplicationMode}
-          />
+          <WIFConfigEditor options={optionsWithDefaults} onOptionsChange={onOptionsChange} />
         </FieldSet>
       )}
       {jsonData.authenticationType === GoogleAuthType.ForwardOAuthIdentity && (

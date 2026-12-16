@@ -18,12 +18,6 @@ import {
 export interface WIFConfigEditorProps {
   options: DataSourceSettings<DataSourceOptions, DataSourceSecureJsonData>;
   onOptionsChange: (options: DataSourceSettings<DataSourceOptions, DataSourceSecureJsonData>) => void;
-  /**
-   * Shows the Identity mode setting, which lets the user federate an application identity
-   * (OAuth2 client credentials) instead of the signed-in user. Enable it only when the data
-   * source's backend supports application identity mode.
-   */
-  enableWIFApplicationMode?: boolean;
 }
 
 const IDENTITY_MODE_OPTIONS: Array<{ label: string; value: WIFIdentityMode; description: string }> = [
@@ -41,7 +35,7 @@ const IDENTITY_MODE_OPTIONS: Array<{ label: string; value: WIFIdentityMode; desc
 
 const parseScopes = (value: string): string[] => value.split(/[\s,]+/).filter(Boolean);
 
-export function WIFConfigEditor({ options, onOptionsChange, enableWIFApplicationMode }: WIFConfigEditorProps) {
+export function WIFConfigEditor({ options, onOptionsChange }: WIFConfigEditorProps) {
   const onChange = (key: keyof DataSourceOptions) =>
     onUpdateDatasourceJsonDataOption({ options, onOptionsChange }, key);
 
@@ -84,18 +78,16 @@ export function WIFConfigEditor({ options, onOptionsChange, enableWIFApplication
         />
       </Field>
 
-      {enableWIFApplicationMode && <WIFIdentityModeConfig options={options} onOptionsChange={onOptionsChange} />}
+      <WIFIdentityModeConfig options={options} onOptionsChange={onOptionsChange} />
     </>
   );
 }
-
-type WIFIdentityModeConfigProps = Omit<WIFConfigEditorProps, 'enableWIFApplicationMode'>;
 
 /**
  * The Identity mode setting and, in application mode, the identity provider the application
  * token is fetched from.
  */
-function WIFIdentityModeConfig({ options, onOptionsChange }: WIFIdentityModeConfigProps) {
+function WIFIdentityModeConfig({ options, onOptionsChange }: WIFConfigEditorProps) {
   const { jsonData, secureJsonFields } = options;
   const mode: WIFIdentityMode = jsonData.wifIdentityMode ?? WIFIdentityModes.User;
   const isApplication = mode === WIFIdentityModes.Application;

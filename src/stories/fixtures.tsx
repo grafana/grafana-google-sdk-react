@@ -98,20 +98,32 @@ export function StatefulEditor<P extends EditorProps>({
   return (
     <>
       <Component key={revision} {...editorProps} />
-      <details open style={{ marginTop: 16 }}>
-        <summary>Saved settings</summary>
-        <pre>
-          {JSON.stringify(
-            {
-              jsonData: options.jsonData,
-              secureJsonData: options.secureJsonData,
-              secureJsonFields: options.secureJsonFields,
-            },
-            null,
-            2
-          )}
-        </pre>
-      </details>
+      <SettingsPreview
+        settings={{
+          jsonData: options.jsonData,
+          secureJsonData: redact(options.secureJsonData),
+          secureJsonFields: options.secureJsonFields,
+        }}
+      />
     </>
+  );
+}
+
+export const REDACTED = '[redacted]';
+
+/** Replaces every set value with a placeholder, so secrets typed into a story aren't shown in plain text. */
+export const redact = <T extends object>(values: T | undefined): Record<keyof T, string> | undefined =>
+  values &&
+  (Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value ? REDACTED : value])) as Record<
+    keyof T,
+    string
+  >);
+
+export function SettingsPreview({ settings, title = 'Saved settings' }: { settings: unknown; title?: string }) {
+  return (
+    <details open style={{ marginTop: 16 }}>
+      <summary>{title}</summary>
+      <pre>{JSON.stringify(settings, null, 2)}</pre>
+    </details>
   );
 }

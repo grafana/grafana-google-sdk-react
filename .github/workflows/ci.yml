@@ -16,12 +16,12 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: ".nvmrc"
-          cache: "yarn"
+          cache: "npm"
 
-      - run: yarn install --immutable
-      - run: yarn lint
-      - run: yarn typecheck
-      - run: yarn test:ci
-      - run: yarn build
-      - run: yarn verify-types
-      - run: yarn lint:package
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:ci
+      - run: npm run build
+      - run: npm run verify-types
+      - run: npm run lint:package

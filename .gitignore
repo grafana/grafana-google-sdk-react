@@ -11,3 +11,5 @@ package.tgz
 .env
 .env.*
 !.env.example
+storybook-static
+*storybook.log

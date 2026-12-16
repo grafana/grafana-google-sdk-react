@@ -1,4 +1,15 @@
 {
-  "ignorePaths": ["node_modules", "dist", "build", "coverage"],
-  "words": ["inlinesvg", "infobox"]
+  "ignorePaths": [
+    "node_modules",
+    "dist",
+    "build",
+    "coverage",
+    "jest.config.js",
+    "**/*.stories.tsx",
+    "storybook-static"
+  ],
+  "words": [
+    "inlinesvg",
+    "infobox"
+  ]
 }

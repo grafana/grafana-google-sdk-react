@@ -41,6 +41,7 @@ export default defineConfig([
       '**/coverage',
       '**/compiled/',
       '**/dist/',
+      '**/storybook-static/',
       '**/artifacts/',
       '**/work/',
       '**/test-results/',

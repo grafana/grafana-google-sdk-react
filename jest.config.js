@@ -33,7 +33,7 @@ const grafanaESModules = [
 const config = {
   verbose: false,
   transform: {
-    '^.+\\.(t|j)sx?$': [
+    '^.+\\.(t|j)sx?$|^.+\\.mjs$': [
       '@swc/jest',
       {
         sourceMaps: 'inline',

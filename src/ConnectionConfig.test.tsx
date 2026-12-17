@@ -3,7 +3,13 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import React, { useState } from 'react';
 import { ConnectionConfig } from './ConnectionConfig';
 import { TEST_IDS } from './testIds';
-import { type DataSourceOptions, type DataSourceSecureJsonData, GoogleAuthType } from './types';
+import { makeSettings } from './testUtils';
+import {
+  type DataSourceOptions,
+  type DataSourceSecureJsonData,
+  GoogleAuthType,
+  WIF_APPLICATION_AUTH_TYPE,
+} from './types';
 
 const TOKEN_MOCK = `{
   "type": "service_account",
@@ -290,6 +296,30 @@ describe('ConnectionConfig', () => {
     );
 
     expect(screen.queryByTestId(TEST_IDS.fillJwtManuallyButton)).toBeInTheDocument();
+    expect(onOptionsChangeSpy).toHaveBeenCalledWith({
+      secureJsonData: {},
+      jsonData: { authenticationType: GoogleAuthType.JWT },
+    });
+  });
+
+  it('saves a data source saved with the workloadIdentityFederationApp alias as WIF in application mode', () => {
+    const onOptionsChangeSpy = jest.fn();
+    const options = makeSettings(
+      Object.freeze({ authenticationType: WIF_APPLICATION_AUTH_TYPE, wifIdpClientId: 'id' })
+    );
+
+    render(<ConnectionConfig options={options} onOptionsChange={onOptionsChangeSpy} enableWIF />);
+
+    expect(onOptionsChangeSpy).toHaveBeenCalledWith({
+      ...options,
+      jsonData: {
+        authenticationType: GoogleAuthType.WIF,
+        wifIdentityMode: 'application',
+        oauthPassThru: false,
+        wifIdpClientId: 'id',
+      },
+    });
+    expect(screen.getByLabelText('Application')).toBeChecked();
   });
 });
 

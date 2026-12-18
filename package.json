@@ -94,7 +94,7 @@
     "storybook": "10.6.10",
     "tslib": "2.8.1",
     "typescript": "6.0.3",
-    "vite": "7.3.8"
+    "vite": "8.4.4"
   },
   "resolutions": {
     "@jest/reporters/glob": "14.0.4",

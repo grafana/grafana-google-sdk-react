@@ -4,7 +4,6 @@ ci/
 .eslintcache
 dist/
 compiled/
-.yarn/install-state.gz
 package.tgz
 
 # Local environment files can hold secrets

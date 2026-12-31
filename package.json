@@ -97,10 +97,10 @@
     "vite": "7.3.8"
   },
   "resolutions": {
-    "@jest/reporters/glob": "14.0.6",
+    "@jest/reporters/glob": "15.0.14",
     "@typescript-eslint/typescript-estree/minimatch": "11.0.8",
-    "jest-config/glob": "14.0.6",
-    "jest-runtime/glob": "14.0.6"
+    "jest-config/glob": "15.0.14",
+    "jest-runtime/glob": "15.0.14"
   },
   "packageManager": "yarn@4.19.0"
 }

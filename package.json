@@ -70,8 +70,8 @@
     "@types/identity-obj-proxy": "3.0.2",
     "@types/jest": "30.0.0",
     "@types/react": "19.3.4",
-    "@typescript-eslint/eslint-plugin": "8.77.0",
-    "@typescript-eslint/parser": "8.77.0",
+    "@typescript-eslint/eslint-plugin": "8.79.0",
+    "@typescript-eslint/parser": "8.79.0",
     "cspell": "10.7.0",
     "esbuild": "0.28.2",
     "eslint": "9.39.5",
@@ -98,7 +98,7 @@
   },
   "resolutions": {
     "@jest/reporters/glob": "14.0.6",
-    "@typescript-eslint/typescript-estree/minimatch": "11.0.8",
+    "@typescript-eslint/typescript-estree/minimatch": "11.0.25",
     "jest-config/glob": "14.0.6",
     "jest-runtime/glob": "14.0.6"
   },

@@ -47,8 +47,8 @@
     "node": ">=20.0.0"
   },
   "peerDependencies": {
-    "@grafana/data": ">=11.6.0",
-    "@grafana/ui": ">=11.6.0",
+    "@grafana/data": "13.4.1",
+    "@grafana/ui": "100.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
